@@ -1,0 +1,17 @@
+# build outputs
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order
+
+# userspace binaries
+fxs-h248d
+fxs-selftest
+*.raw
+
+# serial logs / 临时
+logs/
+*.log

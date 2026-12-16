@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * AN7581 / H3C HM2004-DU FXS glue - DTS fragment
+ *
+ * Enable in three steps, in this order:
+ *   1) &en75xx_fxs { status = "okay"; }            -> /dev/en75xx-fxs0 appears,
+ *                                                     nothing is probed on the wire
+ *   2) insmod en75xx-fxs.ko afe_enable=1           -> AFE/PCM0 comes up
+ *                                                     (requires the chip_scu/clk work)
+ *   3) insmod ... / reboot with the same params     -> SLIC probe runs, hook works
+ *
+ * Do NOT enable this node with afe_enable=0 and expect audio: the DuSLIC-XS has
+ * no crystal, it takes PCLK/FSYNC from the AFE.  No AFE, no SLIC.
+ */
+
+/ {
+	en75xx_fxs: fxs {
+		compatible = "airoha,en7581-fxs";
+		status = "disabled";
+
+		/* AFE window; only ioremap'ed when the driver is loaded with afe_enable=1 */
+		reg = <0x0 0x1fbe2200 0x0 0x200>;
+		reg-names = "afe";
+
+		clocks = <&clkctl 0>, <&clkctl 0>;
+		clock-names = "slic", "spi";
+
+		/* PEF31001 reset: active low, stock drives it as a plain GPIO (not SCU reset) */
+		reset-gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+
+		/* control bus: the SPI device node below */
+		slic-spi = <&pef31001>;
+
+		/* Interface revision used to pick 0x214 vs 0x218 (vendor step 1) */
+		airoha,hir-mode = <0x0a>;
+
+		pinctrl-names = "default";
+		pinctrl-0 = <&pcm1_pins>;
+	};
+};
+
+/*
+ * PEF31001 control channel: 2.5 MHz, mode 3 (CPOL=1 CPHA=1), 15 us between
+ * bytes.  Which controller the SLIC hangs on is board-specific - on this board
+ * the SPI flash occupies the primary controller, so this is expected to be a
+ * secondary one.  Verify with the schematic before enabling.
+ */
+&spi1 {
+	status = "okay";
+
+	pef31001: slic@0 {
+		compatible = "maxlinear,pef31001";
+		reg = <0>;
+		spi-max-frequency = <2500000>;
+		spi-cpol;
+		spi-cpha;
+	};
+};
+
+/*
+ * Reference: the vendor's 16-slot AFE table is programmed by the driver, not by
+ * DTS.  PCM channel PCM0 -> tx timeslot 2, rx timeslot 1 (dxs_pcm_ch_enable).
+ */
