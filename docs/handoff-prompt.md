@@ -9,7 +9,7 @@
 我在做一个硬件 bring-up 项目：让 H3C HM2004-DU 光猫（Airoha AN7581 SoC）板载
 RJ11 电话口出 FXS，能接模拟话机并注册到运营商 IMS（H.248）或 SIP。
 
-仓库：https://github.com/<你的账号>/en75xx-fxs
+仓库：https://github.com/xejohv/en75xx-fxs
 
 请先完整读 AGENTS.md（交接文档），再读 docs/uboot-probe-checklist.md，
 然后按下面约束继续：
