@@ -140,3 +140,19 @@ make -C <linux-dir> M=$PWD/kmod ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modu
 - 硬件事实与 AFE 序列来自 [LazuliKao/ponwrt](https://github.com/LazuliKao/ponwrt) PR #3 的 `pots/docs`
   （作者 xejohv）以及 [LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr) issue #15。
 - 本仓库整体 GPL-2.0-only，见 LICENSE。
+
+## 10. 仓库与跨机接续
+
+- 权威版本：<https://github.com/xejohv/en75xx-fxs>（Public，main 分支）。
+- 换电脑后恢复全部前期工作，不需要任何凭据（仓库公开）：
+
+```sh
+git clone https://github.com/xejohv/en75xx-fxs.git
+cd en75xx-fxs
+```
+
+- 回推需要写权限，两种方式任选：
+  1. SSH：`ssh-keygen -t ed25519 -C "en75xx-fxs@<机器名>"`，公钥加到
+     <https://github.com/settings/keys>，再 `git remote set-url origin git@github.com:xejohv/en75xx-fxs.git`；
+  2. PAT：`git remote set-url origin https://<token>@github.com/xejohv/en75xx-fxs.git`（用完即撤销）。
+- 交给任意 AI 接续时，先把 `docs/handoff-prompt.md` 整段贴给它，再让它读本文件；两处合起来就是完整上下文。
